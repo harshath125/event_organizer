@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="dashboard-card fade-in-up">
+                <h2 class="mb-4">
+                    <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                    Welcome, {{ current_user.name }}!
+                </h2>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card bg-gradient-primary">
+                            <div class="stat-number">{{ registrations|length }}</div>
+                            <div>Events Registered</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <div class="stat-number">{{ current_user.batch }}</div>
+                            <div>Your Batch</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                            <div class="stat-number">{{ events|length }}</div>
+                            <div>Available Events</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="mb-3">Your Registrations</h3>
+                
+                {% if registrations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Event Name</th>
+                                    <th>Date</th>
+                                    <th>Venue</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reg in registrations %}
+                                <tr>
+                                    <td><strong>{{ reg.event.name }}</strong></td>
+                                    <td>{{ reg.event.date.strftime('%d %b %Y') }}</td>
+                                    <td>{{ reg.event.venue }}</td>
+                                    <td>
+                                        {% if reg.is_checked_in %}
+                                            <span class="status-checked-in">
+                                                <i class="fas fa-check-circle me-1"></i>Checked In
+                                            </span>
+                                        {% else %}
+                                            <span class="status-registered">
+                                                <i class="fas fa-ticket-alt me-1"></i>Registered
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="/my-tickets" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-qrcode me-1"></i>View Ticket
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You haven't registered for any events yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-white mb-4">
+        <i class="fas fa-user-shield me-2"></i>Admin Dashboard
+    </h2>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-number">{{ events|length }}</div>
+                <div>Total Events</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="stat-number">{{ total_users }}</div>
+                <div>Registered Students</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <div class="stat-number">{{ total_registrations }}</div>
+                <div>Event Registrations</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="dashboard-card mb-4">
+        <h4 class="mb-3">Quick Actions</h4>
+        <a href="/admin/create-event" class="btn btn-primary me-2">
+            <i class="fas fa-plus-circle me-2"></i>Create Event
+        </a>
+        <a href="/admin/manage-validators" class="btn btn-success">
+            <i class="fas fa-user-check me-2"></i>Manage Validators
+        </a>
+    </div>
+
+    <!-- Events List -->
+    <div class="dashboard-card">
+        <h4 class="mb-3">All Events</h4>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Total Seats</th>
+                        <th>Registrations</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td><strong>{{ event.name }}</strong></td>
+                        <td>
+                            <span class="badge {% if event.event_type == 'tech' %}badge-tech{% else %}badge-non-tech{% endif %}">
+                                {{ event.event_type|upper }}
+                            </span>
+                        </td>
+                        <td>{{ event.date.strftime('%d %b %Y') }}</td>
+                        <td>{{ event.total_seats }}</td>
+                        <td>{{ event.registrations|length }}</td>
+                        <td>
+                            {% if event.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

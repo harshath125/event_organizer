@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="dashboard-card" style="max-width: 800px; margin: 0 auto;">
+        <h2 class="mb-4">
+            <i class="fas fa-plus-circle text-primary me-2"></i>
+            Create New Event
+        </h2>
+
+        <form method="POST" action="/admin/create-event">
+            <div class="mb-3">
+                <label class="form-label">Event Name</label>
+                <input type="text" class="form-control" name="name" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" name="description" rows="4" required></textarea>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Event Type</label>
+                    <select class="form-select" name="event_type" required>
+                        <option value="tech">Tech Event</option>
+                        <option value="non-tech">Non-Tech Event</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Total Seats</label>
+                    <input type="number" class="form-control" name="total_seats" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Event Date & Time</label>
+                    <input type="datetime-local" class="form-control" name="date" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Registration Deadline</label>
+                    <input type="datetime-local" class="form-control" name="deadline" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Venue</label>
+                <input type="text" class="form-control" name="venue" required>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3">Batch-wise Seat Limits (Optional)</h5>
+            <div id="batch-limits">
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="batch[]" placeholder="e.g., CSE-2021">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="number" class="form-control" name="limit[]" placeholder="Seat limit">
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary mb-3" onclick="addBatchLimit()">
+                <i class="fas fa-plus me-1"></i>Add More Batch
+            </button>
+
+            <hr>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                <i class="fas fa-check me-2"></i>Create Event
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function addBatchLimit() {
+    const container = document.getElementById('batch-limits');
+    const html = `
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <input type="text" class="form-control" name="batch[]" placeholder="e.g., CSE-2021">
+            </div>
+            <div class="col-md-6">
+                <input type="number" class="form-control" name="limit[]" placeholder="Seat limit">
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+</script>
+{% endblock %}

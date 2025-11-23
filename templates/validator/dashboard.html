@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-white mb-4">
+        <i class="fas fa-qrcode me-2"></i>Validator Dashboard
+    </h2>
+
+    <div class="dashboard-card">
+        <h4 class="mb-4">Your Assigned Events</h4>
+        
+        {% if events %}
+            <div class="row">
+                {% for event in events %}
+                <div class="col-md-6 mb-4">
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">{{ event.name }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Date:</strong> {{ event.date.strftime('%d %b %Y, %I:%M %p') }}</p>
+                            <p><strong>Venue:</strong> {{ event.venue }}</p>
+                            <p><strong>Type:</strong> 
+                                <span class="badge {% if event.event_type == 'tech' %}badge-tech{% else %}badge-non-tech{% endif %}">
+                                    {{ event.event_type|upper }}
+                                </span>
+                            </p>
+                            <a href="/validator/scan/{{ event.id }}" class="btn btn-success w-100">
+                                <i class="fas fa-qrcode me-2"></i>Start Scanning
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                No events assigned yet. Contact admin.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

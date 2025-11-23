@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="dashboard-card fade-in-up">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-4">
+                    <span class="badge {% if event.event_type == 'tech' %}badge-tech{% else %}badge-non-tech{% endif %} mb-2">
+                        {{ event.event_type|upper }}
+                    </span>
+                    <h1 class="display-4">{{ event.name }}</h1>
+                </div>
+
+                <div class="mb-4">
+                    <h5>About This Event</h5>
+                    <p class="lead">{{ event.description }}</p>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            <strong>Date & Time</strong><br>
+                            <span class="text-muted">{{ event.date.strftime('%d %B %Y, %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                            <strong>Venue</strong><br>
+                            <span class="text-muted">{{ event.venue }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-users text-success me-2"></i>
+                            <strong>Total Seats</strong><br>
+                            <span class="text-muted">{{ event.total_seats }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-clock text-warning me-2"></i>
+                            <strong>Registration Deadline</strong><br>
+                            <span class="text-muted">{{ event.registration_deadline.strftime('%d %b %Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if batch_limit %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Batch Allocation ({{ current_user.batch }}):</strong>
+                    {{ batch_limit.seats_filled }} / {{ batch_limit.seat_limit }} seats filled
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="p-4 bg-light rounded text-center">
+                    <h5 class="mb-4">Registration Status</h5>
+                    
+                    {% if registered %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <h5>Already Registered!</h5>
+                            <p>You're all set for this event.</p>
+                            <a href="/my-tickets" class="btn btn-primary w-100">
+                                <i class="fas fa-ticket-alt me-2"></i>View Ticket
+                            </a>
+                        </div>
+                    {% elif not batch_available %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-times-circle fa-3x mb-3"></i>
+                            <h5>Seats Full</h5>
+                            <p>Sorry, all seats for your batch are taken.</p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-primary">
+                            <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                            <h5>Register Now!</h5>
+                            <p>Seats available for your batch</p>
+                            <form method="POST" action="/event/{{ event.id }}/register">
+                                <button type="submit" class="btn btn-success btn-lg w-100">
+                                    <i class="fas fa-check me-2"></i>Confirm Registration
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

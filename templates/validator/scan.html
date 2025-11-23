@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="scanner-container">
+        <h2 class="mb-4">
+            <i class="fas fa-qrcode me-2"></i>Scan QR Code or Enter PIN
+        </h2>
+        
+        <div class="alert alert-primary">
+            <strong>Event:</strong> {{ event.name }}<br>
+            <strong>Venue:</strong> {{ event.venue }}
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>QR Scanner</h5>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Scan QR Code:</label>
+                        <input type="text" id="qr-scanner-input" class="form-control form-control-lg" 
+                               placeholder="Focus here and scan..." autofocus>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card border-warning">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-keyboard me-2"></i>PIN Entry</h5>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Enter 6-digit PIN:</label>
+                        <input type="text" id="pin-input" class="form-control form-control-lg text-center" 
+                               placeholder="000000" maxlength="6" style="font-size: 1.5rem; letter-spacing: 5px;">
+                        <button class="btn btn-warning w-100 mt-3" onclick="validatePIN()">
+                            <i class="fas fa-check me-2"></i>Validate PIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="scan-result"></div>
+    </div>
+</div>
+
+<script>
+const eventId = {{ event.id }};
+const qrInput = document.getElementById('qr-scanner-input');
+const pinInput = document.getElementById('pin-input');
+const resultDiv = document.getElementById('scan-result');
+
+// Auto-validate QR when scanned
+qrInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        const qrCode = qrInput.value.trim();
+        if (qrCode) {
+            validateEntry(qrCode);
+        }
+    }
+});
+
+// PIN input formatting
+pinInput.addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+});
+
+// Validate PIN button
+function validatePIN() {
+    const pin = pinInput.value.trim();
+    if (pin.length === 6) {
+        validateEntry(pin);
+    } else {
+        alert('Please enter a valid 6-digit PIN');
+    }
+}
+
+// Common validation function
+function validateEntry(inputData) {
+    resultDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div><p class="mt-2">Validating...</p>';
+    
+    fetch('/validator/validate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            input_data: inputData,
+            event_id: eventId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="scan-result scan-success">
+                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                    <h3>✅ ENTRY APPROVED</h3>
+                    <span class="badge bg-info">${data.method} Validation</span>
+                    <hr>
+                    <p><strong>Student Name:</strong> ${data.student.name}</p>
+                    <p><strong>Roll Number:</strong> ${data.student.roll_number}</p>
+                    <p><strong>Batch:</strong> ${data.student.batch}</p>
+                    <p><strong>PIN:</strong> ${data.student.pin}</p>
+                </div>
+            `;
+            playSuccessSound();
+        } else {
+            resultDiv.innerHTML = `
+                <div class="scan-result scan-error">
+                    <i class="fas fa-times-circle fa-3x mb-3"></i>
+                    <h3>❌ ENTRY DENIED</h3>
+                    <hr>
+                    <p><strong>Reason:</strong> ${data.message}</p>
+                </div>
+            `;
+            playErrorSound();
+        }
+        
+        // Clear inputs
+        qrInput.value = '';
+        pinInput.value = '';
+        qrInput.focus();
+        
+        // Clear result after 5 seconds
+        setTimeout(() => {
+            resultDiv.innerHTML = '';
+        }, 5000);
+    })
+    .catch(error => {
+        resultDiv.innerHTML = `
+            <div class="scan-result scan-error">
+                <p>Error: ${error.message}</p>
+            </div>
+        `;
+        qrInput.value = '';
+        pinInput.value = '';
+    });
+}
+
+function playSuccessSound() {
+    // Add a beep sound for success
+    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBi');
+    audio.play();
+}
+
+function playErrorSound() {
+    // Add a different beep for error
+    console.log('❌ Error sound');
+}
+</script>
+
+<style>
+#pin-input:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+</style>
+{% endblock %}
